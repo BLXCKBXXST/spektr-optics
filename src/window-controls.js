@@ -51,7 +51,6 @@ function setupSpektrWindows(root, onLayout = () => {}) {
   let toastTimer = 0;
   let layoutFrame = 0;
   const windows = [];
-  const listeners = [];
 
   function refreshLayout() {
     const scene = root.querySelector('.xp-scene-window');
@@ -89,7 +88,6 @@ function setupSpektrWindows(root, onLayout = () => {}) {
       button.title = label;
       button.append(spektrIcon(action));
       button.addEventListener('click', handler);
-      listeners.push(() => button.removeEventListener('click', handler));
       actions.append(button);
       return button;
     }
@@ -112,21 +110,7 @@ function setupSpektrWindows(root, onLayout = () => {}) {
       toastTimer = setTimeout(() => { toast.hidden = true; toast.textContent = ''; toastTimer = 0; }, 2600);
     });
     title.append(actions);
-    windows.push({element, name, actions, minimize, maximize});
+    windows.push({element, name, minimize, maximize});
   }
   refreshLayout();
-
-  return function cleanup() {
-    clearTimeout(toastTimer);
-    cancelAnimationFrame(layoutFrame);
-    listeners.forEach(remove => remove());
-    for (const item of windows) {
-      item.element.classList.remove('is-minimized', 'is-expanded');
-      item.actions.remove();
-    }
-    root.classList.remove('xp-scene-minimized', 'xp-window-expanded');
-    toast.remove();
-    style.remove();
-    onLayout();
-  };
 }

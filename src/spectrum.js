@@ -138,15 +138,6 @@ const SpektrSpectrum = (() => {
     return result;
   }
 
-  function toDisplay(linearValue, exposure = 2.4) {
-    const light = Math.max(0, finite(linearValue, 0));
-    const mapped = 1 - Math.exp(-light * Math.max(0, finite(exposure, 2.4)));
-    // Standard sRGB transfer after a smooth exposure curve, without hard RGB
-    // clipping that would wash overlapping orders into rectangular white bands.
-    const srgb = mapped <= 0.0031308 ? 12.92 * mapped : 1.055 * mapped ** (1 / 2.4) - 0.055;
-    return clamp(Math.round(255 * srgb), 0, 255);
-  }
-
   function displayRgb(red, green, blue, exposure = 2.4) {
     const channels = [red, green, blue].map(value => Math.max(0, finite(value, 0)));
     const peak = Math.max(...channels);
@@ -183,7 +174,7 @@ const SpektrSpectrum = (() => {
     return pixels;
   }
 
-  return Object.freeze({ profile, toDisplay, displayRgb, screenStrip, transmission, orderPositionMm, blurSigmaMm,
+  return Object.freeze({ profile, displayRgb, screenStrip, transmission, orderPositionMm, blurSigmaMm,
     GRATING_PERIOD_MM, MIN_APERTURE_MM, MAX_APERTURE_MM, DEFAULT_APERTURE_MM });
 })();
 

@@ -93,16 +93,14 @@ for (const options of [base, { distanceMm: 1, apertureMm: 10 }, { distanceMm: 50
   assert.ok(result.intensity.every(value => Number.isFinite(value) && value >= 0));
 }
 assert.equal(spectrum.orderPositionMm(650, 20, 315), null, 'An evanescent order is not placed on the screen');
-assert.equal(spectrum.toDisplay(0), 0);
-assert.equal(spectrum.toDisplay(-1), 0);
-assert.ok(spectrum.toDisplay(0.1) < spectrum.toDisplay(0.5));
-assert.equal(spectrum.toDisplay(1000), 255);
 const centreIndex = Math.floor(blue.samples / 2) * 3;
 const blueDisplay = spectrum.displayRgb(...blue.rgb.slice(centreIndex, centreIndex + 3));
 assert.ok(blueDisplay[2] > blueDisplay[1] * 1.4, 'Exposure must preserve a visibly blue centre');
 const whiteDisplay = spectrum.displayRgb(...white.rgb.slice(centreIndex, centreIndex + 3));
 assert.ok(whiteDisplay[0] > whiteDisplay[1] && whiteDisplay[1] > whiteDisplay[2], 'Exposure preserves the warm unfiltered centre');
 assert.deepEqual(spectrum.displayRgb(0, 0, 0), [0, 0, 0]);
+assert.deepEqual(spectrum.displayRgb(-1, NaN, Infinity), [0, 0, 0], 'Invalid channel values do not create light');
+assert.deepEqual(spectrum.displayRgb(1000, 0, 0), [255, 0, 0], 'High intensity stays within the display range');
 assert.ok(spectrum.displayRgb(0.1, 0.05, 0)[0] < spectrum.displayRgb(1, 0.5, 0)[0], 'Common exposure does not normalize away dimming');
 
 const rgba = colour => [...spectrum.screenStrip({samples: 1, rgb: colour})];

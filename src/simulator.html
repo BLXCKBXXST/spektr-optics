@@ -109,18 +109,18 @@
     const state = { view: 'overview', screen: 250, light: true, filter: 'none', labels: true, values: true, aperture: 18, zoom: 1, panX: 0, panY: 0 };
     const design = { blue: '#466faf', table: '#b9ccd0', facets: 12 };
     const views = {
-      overview: { az: -116, el: 24, bounds: [[-10,-155,-8],[1270,155,325]], caption: 'Оптическая скамья' },
-      top: { az: -90, el: 90, bounds: [[-10,-165,-8],[1270,165,325]], caption: 'Вид сверху · координаты в мм' },
-      optics: { az: -133, el: 21, bounds: [[765,-138,0],[1270,112,280]], caption: 'Линза и щель' },
-      grating: { az: -180, el: 0, bounds: [[843,-57,132],[867,57,256]], caption: 'Рабочее отверстие решётки' },
-      screen: { az: -180, el: 3, bounds: [[244,-153,65],[262,153,326]], caption: 'Экран · шкала с центральным нулём' }
+      overview: { az: -116, el: 24, bounds: [[-10,-155,-8],[1270,155,325]] },
+      top: { az: -90, el: 90, bounds: [[-10,-165,-8],[1270,165,325]] },
+      optics: { az: -133, el: 21, bounds: [[765,-138,0],[1270,112,280]] },
+      grating: { az: -180, el: 0, bounds: [[843,-57,132],[867,57,256]] },
+      screen: { az: -180, el: 3, bounds: [[244,-153,65],[262,153,326]] }
     };
     let W = 900, H = 470, faces = [], scale = 1, ox = 0, oy = 0, right, up, eye;
     let hitScreen = null, drag = null, screenRuler = null, positionGuides = [];
     const pointers = new Map();let pinch = null;
     const rasterCanvas = document.createElement('canvas');
     const rasterContext = rasterCanvas.getContext('2d');
-    let rasterImage, rasterDepth, rasterWords, rasterRatio = 2, labelBoxes = [];
+    let rasterImage, rasterDepth, rasterWords, rasterRatio = 2;
     let rasterBudget=1200000, renderPending=0;
     const storageKey='spektr.optics.v1';
     let staticFaceCount=0, staticCache=null;
@@ -142,7 +142,7 @@
     }
     function line(p,color='#626a69',width=1) { faces.push({p,stroke:color,width,alpha:1,depth:p.reduce((s,v)=>s+dot(v,eye),0)/p.length+.08}); }
     function decal(p,texture,uv=[[0,0],[1,0],[1,1],[0,1]]) { faces.push({p,texture,uv,alpha:1,depth:p.reduce((s,v)=>s+dot(v,eye),0)/p.length}); }
-    function box(x0,x1,y0,y1,z0,z1,color,triangles=false){
+    function box(x0,x1,y0,y1,z0,z1,color){
       const v=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
       const f=[[0,3,2,1],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]];
       f.forEach(ids=>poly(ids.map(j=>v[j]),color,true));
@@ -163,8 +163,8 @@
     function base(x0,x1,individual=false){const edge=individual?37:33;box(x0,x1,-edge,33,45,82,'#c9c7b9');screw(x0+10,-20,82);screw(x1-10,20,82);box(x0+3,x1-3,-edge-4,-edge,49,76,individual?'#8d9a93':'#989d96');}
     function holder(x,type){
       cylinderZ(x,0,82,144,14,'#c5c5b8',8);cylinderZ(x,0,140,153,8,'#989f9b',8);box(x-15,x+15,-34,34,143,153,'#bfc2b6');
-      const glass=type==='lens'?'#adc7c8':type==='grating'?'#b3c3bc':type==='red'?'#a75243':type==='green'?'#658c67':type==='blue'?'#526faa':null;
-      let face=ring(x,0,195,48,type==='grating'?35:31,17,'#ddd9c9',design.facets,type==='grating'?null:glass);
+      const glass=type==='lens'?'#adc7c8':type==='red'?'#a75243':type==='green'?'#658c67':type==='blue'?'#526faa':null;
+      let face=ring(x,0,195,48,type==='grating'?35:31,17,'#ddd9c9',design.facets,glass);
       if(type==='grating'){
         // A fixed carrier around a variable clear aperture; its mechanism is not known from the photo.
         face=ring(face+.4,0,195,35,12,.8,'#b8bab0',design.facets);
@@ -264,7 +264,7 @@
         holder(855,'grating');holder(900,'lens');holder(955,'slit');
         for(const x of[810,855,900])railPointer(x);
         railPointer(955,-41);
-        box(1005,1255,-85,85,12,92,'#c6c8bb',true);box(1005,1255,-85.3,85,89,97,'#9aa59c');box(1005,1255,-85,85,97,254,'#d3d0c0',true);
+        box(1005,1255,-85,85,12,92,'#c6c8bb');box(1005,1255,-85.3,85,89,97,'#9aa59c');box(1005,1255,-85,85,97,254,'#d3d0c0');
         box(1040,1220,-84,-82,29,78,'#b5bbaf');box(1070,1190,-42,42,254,257,'#d9d6c7');
         for(const x of[1076,1184])for(const y of[-36,36])screw(x,y,257);
         ring(1003,0,195,36,26,5,'#8c9590',12,'#54615e');ring(991,0,195,24,17,23,'#9da59d',12,state.light?'#f2e8b9':'#69756e');
@@ -348,7 +348,7 @@
       if(performance.now()-started>180)rasterBudget=650000;
     }
     function annotations(){
-      labelBoxes=[];canvas.dataset.labelLayout='[]';if(!state.labels||state.view==='screen')return;
+      canvas.dataset.labelLayout='[]';if(!state.labels||state.view==='screen')return;
       let labels;
       if(state.view==='grating')labels=[['Рабочее отверстие',[845,0,195]]];
       else if(state.view==='optics')labels=[['Фильтр',[810,0,state.filter==='none'?105:243]],['Решётка',[855,0,244]],['Линза',[900,0,244]],['Щель',[955,0,244]]];
@@ -356,7 +356,7 @@
       ctx.font='12px Tahoma, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
       // Keep labels near their actual devices, in left-to-right order. On a phone
       // the long block name wraps instead of shrinking the type or hiding text.
-      labelBoxes=labels.map(([text,point])=>{
+      const labelBoxes=labels.map(([text,point])=>{
         const anchor=project(point),lines=W<520&&text.includes(' · ')?['Линза · решётка','· фильтр']:[text];
         const width=Math.max(...lines.map(line=>ctx.measureText(line).width))+8;
         return{text,lines,anchor,width,x:clamp(anchor[0]-(state.view==='optics'?24:0),width/2+8,W-width/2-8)};
