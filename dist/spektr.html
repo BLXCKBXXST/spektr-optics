@@ -13,58 +13,66 @@
     main{width:100%;margin:0}
     main>#optics-xp-sketch{height:calc(100vh - 2 * var(--page-padding));height:calc(100dvh - 2 * var(--page-padding))}
     main>#optics-xp-sketch .xp-stage{height:auto}
-    @media(max-width:620px){html{--page-padding:6px}}
+    @media(max-width:620px){html{--page-padding:8px}}
   </style>
 </head>
 <body>
   <main>
 <div id="optics-xp-sketch" aria-label="Спектр — симулятор оптической установки">
   <style>
-    #optics-xp-sketch{--xp-blue:#466faf;--xp-paper:#ece9d8;--xp-table:#b9ccd0;--xp-ink:#24323c;font:13px/1.4 Tahoma,Verdana,sans-serif;color:var(--xp-ink);color-scheme:light;width:100%;box-sizing:border-box;display:grid;grid-template-rows:minmax(320px,1fr) auto;gap:10px}
+    /* Visual polish adapted from unslop, Damir Sokolovsky (@heydamir).
+       https://heydamir.design/unslop — https://creativecommons.org/licenses/by/4.0/
+       XP frames and Tahoma are intentional; keep the apparatus, not the chrome, prominent. */
+    #optics-xp-sketch{--xp-blue:#466faf;--xp-paper:#ece9d8;--xp-table:#b9ccd0;--xp-ink:#24323c;--xp-secondary:#41566b;--xp-muted:#5a666c;font:13px/1.4 Tahoma,Verdana,sans-serif;color:var(--xp-ink);color-scheme:light;width:100%;box-sizing:border-box;display:grid;grid-template-rows:minmax(320px,1fr) auto;gap:12px}
     #optics-xp-sketch *{box-sizing:border-box}
-    #optics-xp-sketch .xp-window{background:var(--xp-paper);border:2px solid #456eab;border-radius:8px 8px 3px 3px;overflow:hidden;box-shadow:0 3px 9px #26384d1c}
+    #optics-xp-sketch .xp-window{background:var(--xp-paper);border:2px solid #456eab;border-radius:8px 8px 4px 4px;overflow:hidden;box-shadow:0 2px 8px #00000014}
     #optics-xp-sketch .xp-scene-window{display:flex;flex-direction:column;min-width:0;min-height:320px}
     #optics-xp-sketch .xp-control-window{min-width:0;align-self:start}
-    #optics-xp-sketch .xp-title{display:flex;align-items:center;gap:9px;min-height:36px;padding:6px 12px;background:linear-gradient(#89a8d6 0%,var(--xp-blue) 16%,#436baa 83%,#355e9d);color:#fff;text-shadow:1px 1px #355684;font-weight:700}
-    #optics-xp-sketch .xp-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;padding:10px 12px 4px;border-top:1px solid #f8f7ef;background:var(--xp-paper)}
+    #optics-xp-sketch .xp-title{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 8px 4px 12px;background:linear-gradient(#587eb6,var(--xp-blue) 24%,#41669d);box-shadow:inset 0 1px #9fb6d3;color:#fff;text-shadow:0 1px #355684;font-weight:600}
+    #optics-xp-sketch .xp-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;padding:12px 12px 4px;border-top:1px solid #f8f7ef;background:var(--xp-paper)}
     #optics-xp-sketch .xp-view-group{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-    #optics-xp-sketch .xp-group-label{font-size:12px;font-weight:700;color:#465b70;margin-right:5px}
+    #optics-xp-sketch .xp-group-label{font-size:12px;font-weight:600;color:var(--xp-secondary);margin-right:4px}
     #optics-xp-sketch button,#optics-xp-sketch select{font:inherit;color:var(--xp-ink)}
-    #optics-xp-sketch button{min-height:29px;padding:4px 12px;border:1px solid #8c939c;border-radius:3px;background:linear-gradient(#fcfbf6,#ece9db);box-shadow:inset 1px 1px #fff,inset -1px -1px #d4d0be}
+    #optics-xp-sketch button{min-height:32px;padding:4px 12px;border:1px solid #8c939c;border-radius:4px;background:linear-gradient(#fcfbf6,#ece9db);box-shadow:inset 1px 1px #fff,inset -1px -1px #d4d0be;cursor:pointer}
     #optics-xp-sketch button:hover{border-color:#537baa;background:linear-gradient(#fffdf8,#eeeadd)}
-    #optics-xp-sketch button[aria-pressed="true"]{background:#d9e4f2;border-color:#5577a5;box-shadow:inset 1px 2px 3px #899caf45}
+    #optics-xp-sketch button[aria-pressed="true"]{background:#d9e4f2;border-color:#5577a5;box-shadow:inset 0 2px 0 #5577a5}
+    #optics-xp-sketch button:active:not(:disabled){background:#e2e4df;box-shadow:inset 1px 1px 2px #00000024}
+    #optics-xp-sketch button:disabled{cursor:default}
+    #optics-xp-sketch .xp-icon{display:block;width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter}
+    #optics-xp-sketch button[data-icon]{display:inline-grid;place-items:center}
     #optics-xp-sketch button:focus-visible,#optics-xp-sketch select:focus-visible,#optics-xp-sketch input:focus-visible{outline:2px solid #2f609b;outline-offset:2px}
-    #optics-xp-sketch .xp-toggles{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding:6px 12px 9px;border-top:1px solid #d3d0c2}
-    #optics-xp-sketch .xp-label-toggle{display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;min-height:28px;cursor:pointer}
+    #optics-xp-sketch .xp-toggles{display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap;padding:4px 12px 8px;border-top:1px solid #d3d0c2}
+    #optics-xp-sketch .xp-label-toggle{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;min-height:32px;cursor:pointer}
+    #optics-xp-sketch input[type="checkbox"]{width:14px;height:14px;margin:0 4px 0 0}
     #optics-xp-sketch input{accent-color:#4d76ac}
-    #optics-xp-sketch .xp-stage{position:relative;flex:1 1 auto;min-height:164px;height:470px;margin:9px;background:var(--xp-table);border:1px solid #89989f;box-shadow:inset 1px 1px #728891;overflow:hidden}
+    #optics-xp-sketch .xp-stage{position:relative;flex:1 1 auto;min-height:164px;height:472px;margin:8px;background:var(--xp-table);border:1px solid #89989f;overflow:hidden}
     #optics-xp-sketch .xp-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-    #optics-xp-sketch .xp-hover{position:absolute;display:none;padding:4px 7px;background:#fffde9;border:1px solid #9c967f;box-shadow:1px 2px 3px #394c5122;font-size:11px;pointer-events:none;white-space:nowrap}
-    #optics-xp-sketch .xp-controls{display:grid;grid-template-columns:minmax(170px,1fr) minmax(210px,1.2fr) minmax(190px,1fr);gap:12px;padding:8px 12px 10px}
-    #optics-xp-sketch .xp-card{min-width:0;margin:0;padding:9px 12px 10px;border:1px solid #bab8a9;border-radius:4px;background:#f4f2e7;box-shadow:inset 0 1px #fff}
-    #optics-xp-sketch .xp-card legend{padding:0 5px;color:#3c5b7c;font-size:12px;font-weight:700}
-    #optics-xp-sketch .xp-card .xp-note{display:block;margin:7px 0 0}
-    #optics-xp-sketch .xp-filter{display:flex;align-items:center;gap:9px;min-height:38px}
-    #optics-xp-sketch .xp-filter-swatch{flex:none;width:23px;height:23px;border:1px solid #87928c;border-radius:50%;background:#e9e8dd;box-shadow:inset 2px 2px 3px #ffffff70}
-    #optics-xp-sketch select{height:34px;min-width:0;width:100%;border:1px solid #8496ac;border-radius:2px;background:#fdfcf6;padding:3px 23px 3px 7px}
-    #optics-xp-sketch .xp-screen-control{display:flex;align-items:center;justify-content:center;gap:10px}
+    #optics-xp-sketch .xp-hover{position:absolute;display:none;padding:4px 8px;background:#fffde9;border:1px solid #9c967f;box-shadow:0 2px 4px #00000014;font-size:12px;pointer-events:none;white-space:nowrap}
+    #optics-xp-sketch .xp-controls{display:grid;grid-template-columns:minmax(176px,1fr) minmax(208px,1.2fr) minmax(192px,1fr);gap:12px;padding:8px 12px 12px}
+    #optics-xp-sketch .xp-card{min-width:0;margin:0;padding:8px 12px;border:1px solid #bab8a9;border-radius:4px;background:#f4f2e7}
+    #optics-xp-sketch .xp-card legend{padding:0 4px;color:var(--xp-secondary);font-size:12px;font-weight:600}
+    #optics-xp-sketch .xp-card .xp-note{display:block;margin:8px 0 0}
+    #optics-xp-sketch .xp-filter{display:flex;align-items:center;gap:8px;min-height:40px}
+    #optics-xp-sketch .xp-filter-swatch{flex:none;width:24px;height:24px;border:1px solid #87928c;border-radius:50%;background:#e9e8dd;box-shadow:inset 1px 1px #ffffff70}
+    #optics-xp-sketch select{height:32px;min-width:0;width:100%;border:1px solid #8496ac;border-radius:4px;background:#fdfcf6;padding:4px 24px 4px 8px}
+    #optics-xp-sketch .xp-screen-control{display:flex;align-items:center;justify-content:center;gap:12px}
     #optics-xp-sketch .xp-screen-control span{min-width:52px;text-align:center}
-    #optics-xp-sketch .xp-screen-control button{padding:0 10px;min-width:46px;min-height:38px;font-size:25px;line-height:1;color:#315783;border-color:#6d86a3}
+    #optics-xp-sketch .xp-screen-control button{padding:0 12px;min-width:48px;min-height:40px;color:#315783;border-color:#6d86a3}
     #optics-xp-sketch .xp-screen-control button:disabled{color:#929c9f;border-color:#adb1ad;opacity:.65}
     #optics-xp-sketch [hidden]{display:none!important}
     #optics-xp-sketch .xp-zoom{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-    #optics-xp-sketch .xp-zoom button{min-width:33px;padding:4px 7px}
-    #optics-xp-sketch .xp-zoom [data-zoom-reset]{min-width:58px;font-variant-numeric:tabular-nums}
+    #optics-xp-sketch .xp-zoom button{min-width:32px;padding:4px 8px}
+    #optics-xp-sketch .xp-zoom [data-zoom-reset]{min-width:56px;font-variant-numeric:tabular-nums}
     #optics-xp-sketch .xp-aperture-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
-    #optics-xp-sketch .xp-aperture-control input{display:block;width:100%;margin:0;min-height:29px;cursor:pointer}
-    #optics-xp-sketch .xp-aperture-control output{min-width:48px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-    #optics-xp-sketch .xp-range-ends{display:flex;justify-content:space-between;font-size:11px;color:#5a666c}
-    #optics-xp-sketch .xp-note{font-size:11px;color:#5a666c}
+    #optics-xp-sketch .xp-aperture-control input{display:block;width:100%;margin:0;min-height:32px;cursor:pointer}
+    #optics-xp-sketch .xp-aperture-control output{min-width:48px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+    #optics-xp-sketch .xp-range-ends{display:flex;justify-content:space-between;font-size:12px;line-height:16px;color:var(--xp-muted);font-variant-numeric:tabular-nums}
+    #optics-xp-sketch .xp-note{font-size:12px;line-height:16px;color:var(--xp-muted)}
     #optics-xp-sketch .xp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-    @media(max-width:760px){#optics-xp-sketch .xp-controls{grid-template-columns:1fr 1fr}#optics-xp-sketch .xp-screen-card{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}#optics-xp-sketch .xp-screen-card .xp-note{margin:0;max-width:210px}}
-    @media(max-width:620px){#optics-xp-sketch .xp-stage{height:290px;margin:7px}#optics-xp-sketch .xp-title{padding:6px 9px}#optics-xp-sketch .xp-toolbar{gap:8px;padding:8px}#optics-xp-sketch button{padding:5px 8px}#optics-xp-sketch .xp-controls{gap:8px;padding:4px 8px 8px}#optics-xp-sketch .xp-toggles{gap:3px 12px;padding:6px 8px}#optics-xp-sketch .xp-group-label{flex-basis:100%}#optics-xp-sketch .xp-zoom .xp-group-label{flex-basis:auto}}
-    @media(max-width:440px){#optics-xp-sketch .xp-controls{grid-template-columns:1fr}#optics-xp-sketch .xp-screen-card{display:block}#optics-xp-sketch .xp-screen-card .xp-note{max-width:none;text-align:center;margin-top:6px}}
-    @media(pointer:coarse){#optics-xp-sketch button,#optics-xp-sketch select{min-height:44px}#optics-xp-sketch .xp-label-toggle{min-height:44px}#optics-xp-sketch select{font-size:16px}}
+    @media(max-width:760px){#optics-xp-sketch .xp-controls{grid-template-columns:1fr 1fr}#optics-xp-sketch .xp-screen-card{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}#optics-xp-sketch .xp-screen-card .xp-note{margin:0;max-width:208px}}
+    @media(max-width:620px){#optics-xp-sketch{gap:8px}#optics-xp-sketch .xp-stage{height:288px}#optics-xp-sketch .xp-title{padding:4px 8px}#optics-xp-sketch .xp-toolbar{gap:8px;padding:8px}#optics-xp-sketch button{padding:4px 8px}#optics-xp-sketch .xp-controls{gap:8px;padding:0 8px 8px}#optics-xp-sketch .xp-toggles{gap:0 12px;padding:4px 8px}#optics-xp-sketch .xp-group-label{flex-basis:100%}#optics-xp-sketch .xp-zoom .xp-group-label{flex-basis:auto}}
+    @media(max-width:440px){#optics-xp-sketch .xp-controls{grid-template-columns:1fr;gap:4px}#optics-xp-sketch .xp-card{padding:4px 8px 8px}#optics-xp-sketch .xp-card .xp-note{margin-top:4px}#optics-xp-sketch .xp-screen-card{display:block}#optics-xp-sketch .xp-screen-card .xp-note{max-width:none;text-align:center}#optics-xp-sketch .xp-filter{min-height:32px}#optics-xp-sketch .xp-group-label{flex-basis:auto}#optics-xp-sketch .xp-toolbar{gap:8px}#optics-xp-sketch .xp-view-group{width:100%}#optics-xp-sketch .xp-zoom{margin-left:auto}}
+    @media(pointer:coarse){#optics-xp-sketch button,#optics-xp-sketch .xp-screen-control button,#optics-xp-sketch select,#optics-xp-sketch .xp-label-toggle,#optics-xp-sketch .xp-aperture-control input{min-height:44px}#optics-xp-sketch button[data-icon]{min-width:44px}#optics-xp-sketch select{font-size:16px}}
   </style>
   <section class="xp-window xp-scene-window" aria-labelledby="spektr-scene-title">
     <div class="xp-title" id="spektr-scene-title"><span>Спектр · оптический симулятор</span></div>
@@ -85,7 +93,7 @@
         <button type="button" class="cursor-interaction" data-view="grating" aria-pressed="false">Решётка</button>
         <button type="button" class="cursor-interaction" data-view="screen" aria-pressed="false">Экран</button>
       </div>
-      <div class="xp-zoom" role="group" aria-label="Масштаб вида"><span class="xp-group-label">Масштаб</span><button type="button" data-zoom="-1" aria-label="Уменьшить вид">−</button><button type="button" data-zoom-reset aria-label="Сбросить масштаб и положение вида" title="Вернуть весь вид">100%</button><button type="button" data-zoom="1" aria-label="Увеличить вид">+</button></div>
+      <div class="xp-zoom" role="group" aria-label="Масштаб вида"><span class="xp-group-label">Масштаб</span><button type="button" data-zoom="-1" data-icon="minus" aria-label="Уменьшить вид">−</button><button type="button" data-zoom-reset aria-label="Сбросить масштаб и положение вида" title="Вернуть весь вид">100%</button><button type="button" data-zoom="1" data-icon="plus" aria-label="Увеличить вид">+</button></div>
     </div>
     <div class="xp-controls">
       <fieldset class="xp-card xp-filter-card"><legend>Светофильтр</legend>
@@ -98,7 +106,7 @@
         <div class="xp-range-ends" aria-hidden="true"><span>10 мм</span><span>20 мм</span></div>
       </fieldset>
       <fieldset class="xp-card xp-screen-card"><legend>Перемещение экрана</legend>
-        <div class="xp-screen-control" role="group" aria-label="Положение экрана"><button type="button" class="cursor-interaction" data-move="-10" aria-label="Экран: предыдущая отметка 10 мм">←</button><span>Экран</span><button type="button" class="cursor-interaction" data-move="10" aria-label="Экран: следующая отметка 10 мм">→</button></div>
+        <div class="xp-screen-control" role="group" aria-label="Положение экрана"><button type="button" class="cursor-interaction" data-move="-10" data-icon="left" aria-label="Экран: предыдущая отметка 10 мм">←</button><span>Экран</span><button type="button" class="cursor-interaction" data-move="10" data-icon="right" aria-label="Экран: следующая отметка 10 мм">→</button></div>
         <span class="xp-note">По отметкам 10 мм; вручную — 1 мм</span>
       </fieldset>
     </div>
@@ -301,17 +309,36 @@ const SpektrSpectrum = (() => {
 
 if (typeof module !== 'undefined' && module.exports) module.exports = SpektrSpectrum;
 
+// Small, dependency-free instrument icons share one size and stroke.
+function spektrIcon(name) {
+  const paths = {
+    minus: 'M3 8h10', plus: 'M3 8h10M8 3v10',
+    left: 'M13 8H3l4-4M3 8l4 4', right: 'M3 8h10l-4-4M13 8l-4 4',
+    minimize: 'M3 12h10', maximize: 'M3 3h10v10H3z',
+    restore: 'M6 4V2h8v8h-2M2 6h8v8H2z', close: 'M4 4l8 8M12 4l-8 8'
+  };
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 16 16');
+  svg.setAttribute('class', 'xp-icon');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const path = document.createElementNS(svg.namespaceURI, 'path');
+  path.setAttribute('d', paths[name] || paths.maximize);
+  svg.append(path);
+  return svg;
+}
+
 // Window actions affect the layout only; simulator settings are left untouched.
 function setupSpektrWindows(root, onLayout = () => {}) {
   const style = document.createElement('style');
   style.textContent = `
     #optics-xp-sketch .xp-title > span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
-    #optics-xp-sketch .xp-window-actions{display:flex;flex:none;gap:3px;margin-left:auto}
-    #optics-xp-sketch .xp-window-actions button{display:grid;place-items:center;width:28px;min-width:28px;min-height:28px;padding:0;border:1px solid #e4edfa;border-radius:3px;background:linear-gradient(#91b6e9,#4d78b7);box-shadow:inset 1px 1px #cbdcf3;color:#fff;font:bold 21px/1 Tahoma,sans-serif;text-shadow:1px 1px #355684}
-    #optics-xp-sketch .xp-window-actions button:hover{background:linear-gradient(#b0caf0,#628dca)}
+    #optics-xp-sketch .xp-window-actions{display:flex;flex:none;gap:4px;margin-left:auto}
+    #optics-xp-sketch .xp-window-actions button{display:grid;place-items:center;width:32px;min-width:32px;min-height:32px;padding:0;border:1px solid #c5d5e9;border-radius:4px;background:linear-gradient(#4f74a9,#3f6396);box-shadow:inset 0 1px #7896bf;color:#fff}
+    #optics-xp-sketch .xp-window-actions button:hover{background:#3d649c}
     #optics-xp-sketch .xp-window-actions button:focus-visible{outline:2px solid #fff3b2;outline-offset:1px}
-    #optics-xp-sketch .xp-window-actions [data-window-action="close"]{background:linear-gradient(#e7a594,#b86051)}
-    #optics-xp-sketch .xp-window-actions [data-window-action="close"]:hover{background:linear-gradient(#f0b9a8,#c77969)}
+    #optics-xp-sketch .xp-window-actions [data-window-action="close"]{background:linear-gradient(#a36559,#8d5149);box-shadow:inset 0 1px #c28f84}
+    #optics-xp-sketch .xp-window-actions [data-window-action="close"]:hover{background:#8d5149}
     #optics-xp-sketch .xp-window.is-minimized{min-height:0}
     #optics-xp-sketch .xp-window.is-minimized > :not(.xp-title){display:none}
     #optics-xp-sketch.xp-scene-minimized{height:auto;grid-template-rows:auto auto;align-content:start}
@@ -319,7 +346,7 @@ function setupSpektrWindows(root, onLayout = () => {}) {
     #optics-xp-sketch .xp-window.is-expanded:not(.is-minimized){min-height:calc(100vh - 2 * var(--page-padding,12px));min-height:calc(100dvh - 2 * var(--page-padding,12px))}
     #optics-xp-sketch .xp-control-window.is-expanded:not(.is-minimized){display:flex;flex-direction:column}
     #optics-xp-sketch .xp-control-window.is-expanded:not(.is-minimized) .xp-controls{flex:1;align-content:center}
-    #optics-xp-sketch .xp-window-toast{position:fixed;right:12px;bottom:12px;z-index:10;max-width:calc(100vw - 24px);padding:9px 12px;border:1px solid #9c967f;border-radius:3px;background:#fff9dd;box-shadow:0 2px 7px #26384d25;color:#24323c;pointer-events:none}
+    #optics-xp-sketch .xp-window-toast{position:fixed;right:12px;bottom:12px;z-index:10;max-width:calc(100vw - 24px);padding:8px 12px;border:1px solid #9c967f;border-radius:4px;background:#fff9dd;box-shadow:0 2px 8px #00000014;color:#24323c;pointer-events:none}
     #optics-xp-sketch .xp-window-toast[hidden]{display:none}
     @media(pointer:coarse){#optics-xp-sketch .xp-window-actions button{width:44px;min-width:44px;min-height:44px}}
   `;
@@ -351,7 +378,7 @@ function setupSpektrWindows(root, onLayout = () => {}) {
       item.maximize.setAttribute('aria-pressed', String(expanded && !minimized));
       item.maximize.setAttribute('aria-label', `${expanded && !minimized ? 'Вернуть обычный размер:' : 'Развернуть'} ${item.name}`);
       item.maximize.title = item.maximize.getAttribute('aria-label');
-      item.maximize.firstChild.textContent = expanded && !minimized ? '❐' : '□';
+      item.maximize.replaceChildren(spektrIcon(expanded && !minimized ? 'restore' : 'maximize'));
     }
     cancelAnimationFrame(layoutFrame);
     layoutFrame = requestAnimationFrame(() => { layoutFrame = 0; onLayout(); });
@@ -365,34 +392,31 @@ function setupSpektrWindows(root, onLayout = () => {}) {
     actions.setAttribute('role', 'group');
     actions.setAttribute('aria-label', `Кнопки окна: ${name}`);
 
-    function addButton(action, icon, label, handler) {
+    function addButton(action, label, handler) {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.windowAction = action;
       button.setAttribute('aria-label', label);
       button.title = label;
-      const symbol = document.createElement('span');
-      symbol.setAttribute('aria-hidden', 'true');
-      symbol.textContent = icon;
-      button.append(symbol);
+      button.append(spektrIcon(action));
       button.addEventListener('click', handler);
       listeners.push(() => button.removeEventListener('click', handler));
       actions.append(button);
       return button;
     }
 
-    const minimize = addButton('minimize', '−', `Свернуть ${name}`, () => {
+    const minimize = addButton('minimize', `Свернуть ${name}`, () => {
       element.classList.toggle('is-minimized');
       refreshLayout();
     });
-    const maximize = addButton('maximize', '□', `Развернуть ${name}`, () => {
+    const maximize = addButton('maximize', `Развернуть ${name}`, () => {
       const shouldExpand = element.classList.contains('is-minimized') || !element.classList.contains('is-expanded');
       for (const item of windows) item.element.classList.remove('is-expanded');
       element.classList.remove('is-minimized');
       element.classList.toggle('is-expanded', shouldExpand);
       refreshLayout();
     });
-    addButton('close', '×', 'Закрыть лабораторию (в шутку)', () => {
+    addButton('close', 'Закрыть лабораторию (в шутку)', () => {
       clearTimeout(toastTimer);
       toast.hidden = false;
       toast.textContent = 'Лаборатория остаётся открытой.';
@@ -525,7 +549,7 @@ function setupSpektrWindows(root, onLayout = () => {}) {
         }
       }
       c.globalAlpha=1;c.strokeStyle='#52605b';c.lineWidth=Math.max(.45,.65/scale);c.beginPath();c.moveTo(25,124);c.lineTo(245,124);c.stroke();
-      c.fillStyle='#41534c';c.font=`${11*state.zoom/scale}px Tahoma, sans-serif`;c.textAlign='center';c.textBaseline='middle';
+      c.fillStyle='#41534c';c.font=`${12*state.zoom/scale}px Tahoma, sans-serif`;c.textAlign='center';c.textBaseline='middle';
       const every=state.view==='screen'?Math.max(1,Math.ceil(14/(10*scale))):scale>.9?2:100;
       for(let y=-110;y<=110;y+=5){const major=y%10===0;c.beginPath();c.moveTo(135+y,124);c.lineTo(135+y,major?116:120);c.stroke();if(major&&(y===0||y%(every*10)===0))c.fillText(String(Math.abs(y)/10),135+y,108);}
       texturePixels.delete(texture);screenTexture=texture;screenTextureKey=key;decal(p,texture,[[1,1],[0,1],[0,0],[1,0]]);
@@ -547,16 +571,16 @@ function setupSpektrWindows(root, onLayout = () => {}) {
     function drawPositionGuides(){
       canvas.dataset.positionValues=positionGuides.map(g=>g.value).join(',');
       if(!positionGuides.length)return;
-      ctx.save();ctx.strokeStyle='#506971';ctx.fillStyle='#344f5b';ctx.lineWidth=1.05;ctx.font='11px Tahoma, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.save();ctx.strokeStyle='#647e83';ctx.fillStyle='#334c55';ctx.lineWidth=1;ctx.font='12px Tahoma, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
       const guides=positionGuides.map(g=>{const path=g.path.map(project),end=path[path.length-1],width=ctx.measureText(String(g.value)).width+8;return{...g,path,end,width,x:end[0]};}).sort((a,b)=>a.x-b.x);
       // On narrow views, fan out the numeric tips without changing their rail coordinates.
-      for(let i=1;i<guides.length;i++)guides[i].x=Math.max(guides[i].x,guides[i-1].x+(guides[i-1].width+guides[i].width)/2+5);
+      for(let i=1;i<guides.length;i++)guides[i].x=Math.max(guides[i].x,guides[i-1].x+(guides[i-1].width+guides[i].width)/2+8);
       const drift=guides.reduce((sum,g)=>sum+g.x-g.end[0],0)/guides.length;
       guides.forEach(g=>g.x-=drift);
       const first=guides[0],last=guides[guides.length-1],shift=clamp(0,8+first.width/2-first.x,W-8-last.width/2-last.x);
       guides.forEach(g=>g.x+=shift);
-      const numberY=Math.min(H-16,Math.max(...guides.map(g=>g.end[1]))+22);
-      for(const g of guides){ctx.beginPath();ctx.moveTo(...g.path[0]);g.path.slice(1).forEach(v=>ctx.lineTo(...v));ctx.lineTo(g.x,numberY-10);ctx.stroke();ctx.fillRect(g.x-1,numberY-11,2,2);ctx.fillText(String(g.value),g.x,numberY);}
+      const numberY=Math.min(H-16,Math.max(...guides.map(g=>g.end[1]))+24);
+      for(const g of guides){ctx.beginPath();ctx.moveTo(...g.path[0]);g.path.slice(1).forEach(v=>ctx.lineTo(...v));ctx.lineTo(g.x,numberY-12);ctx.stroke();ctx.fillRect(g.x-2,numberY-12,4,1);ctx.fillText(String(g.value),g.x,numberY);}
       ctx.restore();
     }
     function screen(){
@@ -669,20 +693,36 @@ function setupSpektrWindows(root, onLayout = () => {}) {
       if(performance.now()-started>180)rasterBudget=650000;
     }
     function annotations(){
-      labelBoxes=[];if(!state.labels||state.view==='screen')return;
+      labelBoxes=[];canvas.dataset.labelLayout='[]';if(!state.labels||state.view==='screen')return;
       let labels;
       if(state.view==='grating')labels=[['Рабочее отверстие',[845,0,195]]];
       else if(state.view==='optics')labels=[['Фильтр',[810,0,state.filter==='none'?105:243]],['Решётка',[855,0,244]],['Линза',[900,0,244]],['Щель',[955,0,244]]];
       else labels=[['Экран',[state.screen,0,311]],['Линза · решётка · фильтр',[855,0,244]],['Источник',[1130,0,257]]];
-      ctx.font=(W<440?'11':'12')+'px Tahoma, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-      const widths=labels.map(([text])=>ctx.measureText(text).width+14),gap=12,total=widths.reduce((a,b)=>a+b,0)+gap*(labels.length-1);
-      const center=clamp(labels.reduce((sum,item)=>sum+project(item[1])[0],0)/labels.length-(state.view==='optics'?Math.min(35,W*.035):0),total/2+12,W-total/2-12);
-      let left=center-total/2;
-      labels.forEach(([text,anchor],i)=>{const width=widths[i],x=state.view==='optics'?left+width/2:W*(i+.5)/labels.length;labelBoxes.push({text,anchor:project(anchor),x,y:25,left:x-width/2,right:x+width/2,top:13,bottom:37});left+=width+gap;});
-      ctx.strokeStyle='#6e858b';ctx.lineWidth=.75;
-      for(const item of labelBoxes){const p=item.anchor;if(p[1]<60)continue;ctx.beginPath();ctx.moveTo(item.x,item.bottom+5);ctx.lineTo(item.x,51);ctx.lineTo(p[0],p[1]);ctx.stroke();ctx.fillStyle='#647e83';ctx.fillRect(p[0]-1.5,p[1]-1.5,3,3);}
-      for(const item of labelBoxes){ctx.fillStyle=design.table;ctx.fillRect(item.left,item.top,item.right-item.left,item.bottom-item.top);}
-      ctx.fillStyle='#334c55';for(const item of labelBoxes)ctx.fillText(item.text,item.x,item.y);
+      ctx.font='12px Tahoma, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      // Keep labels near their actual devices, in left-to-right order. On a phone
+      // the long block name wraps instead of shrinking the type or hiding text.
+      labelBoxes=labels.map(([text,point])=>{
+        const anchor=project(point),lines=W<520&&text.includes(' · ')?['Линза · решётка','· фильтр']:[text];
+        const width=Math.max(...lines.map(line=>ctx.measureText(line).width))+8;
+        return{text,lines,anchor,width,x:clamp(anchor[0]-(state.view==='optics'?24:0),width/2+8,W-width/2-8)};
+      }).sort((a,b)=>a.anchor[0]-b.anchor[0]);
+      for(let i=1;i<labelBoxes.length;i++)labelBoxes[i].x=Math.max(labelBoxes[i].x,labelBoxes[i-1].x+(labelBoxes[i-1].width+labelBoxes[i].width)/2+8);
+      const last=labelBoxes[labelBoxes.length-1];last.x=Math.min(last.x,W-last.width/2-8);
+      for(let i=labelBoxes.length-2;i>=0;i--)labelBoxes[i].x=Math.min(labelBoxes[i].x,labelBoxes[i+1].x-(labelBoxes[i].width+labelBoxes[i+1].width)/2-8);
+      const clearance=state.view==='grating'?[[855,0,248]]:state.view==='optics'?[[810,0,248],[955,0,248],[1005,-85,261],[1255,85,261]]:
+        [[state.screen,-140,311],[state.screen,140,311],[1005,-85,261],[1255,85,261],[855,0,248]];
+      const maxHeight=Math.max(...labelBoxes.map(item=>item.lines.length*16+8));
+      const bottom=clamp(Math.min(...clearance.map(point=>project(point)[1]))-24,maxHeight+8,H-48);
+      for(const item of labelBoxes){item.left=item.x-item.width/2;item.right=item.x+item.width/2;item.bottom=bottom;item.top=bottom-item.lines.length*16-8;item.leaderStart=[item.x,bottom+4];}
+      ctx.strokeStyle='#647e83';ctx.lineWidth=1;
+      for(const item of labelBoxes){
+        const p=item.anchor;if(p[1]<item.bottom+12)continue;
+        ctx.beginPath();ctx.moveTo(...item.leaderStart);ctx.lineTo(item.x,item.bottom+12);ctx.lineTo(...p);ctx.stroke();
+        ctx.fillStyle='#647e83';ctx.fillRect(p[0]-2,p[1],4,1);
+      }
+      for(const item of labelBoxes){ctx.fillStyle=design.table;ctx.fillRect(item.left,item.top,item.width,item.bottom-item.top);}
+      ctx.fillStyle='#334c55';for(const item of labelBoxes)item.lines.forEach((text,i)=>ctx.fillText(text,item.x,item.top+12+i*16));
+      canvas.dataset.labelLayout=JSON.stringify(labelBoxes.map(({text,left,right,top,bottom,anchor,leaderStart})=>({text,left,right,top,bottom,anchor,leaderStart})));
     }
     function syncControls(){
       canvas.dataset.cameraView=state.view;canvas.dataset.zoomLevel=String(state.zoom);canvas.dataset.apertureMm=String(state.aperture);
@@ -778,8 +818,8 @@ function setupSpektrWindows(root, onLayout = () => {}) {
       for(let mm=0;mm<=value;mm+=10){const yy=Math.sign(y)*mm,t=project([x,yy,rulerZ]);ctx.moveTo(t[0],t[1]-2.5);ctx.lineTo(t[0],t[1]+2.5);}
       ctx.moveTo(tip[0],tip[1]-4);ctx.lineTo(tip[0],tip[1]+4);ctx.stroke();
       if(within){
-        const text=`${Math.round(value)} мм`,p=project([x,y,113]);ctx.font='11px Tahoma, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const tw=ctx.measureText(text).width+12;
-        const tx=clamp(p[0],tw/2+7,W-tw/2-7),ty=Math.min(H-14,p[1]+17);ctx.fillStyle='#ece9d8e8';ctx.fillRect(tx-tw/2,ty-9,tw,18);ctx.fillStyle='#345264';ctx.fillText(text,tx,ty);canvas.dataset.rulerMm=String(Math.round(value));
+        const text=`${Math.round(value)} мм`,p=project([x,y,113]);ctx.font='12px Tahoma, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const tw=ctx.measureText(text).width+16;
+        const tx=clamp(p[0],tw/2+8,W-tw/2-8),ty=Math.min(H-16,p[1]+20);ctx.fillStyle='#ece9d8e8';ctx.fillRect(tx-tw/2,ty-10,tw,20);ctx.fillStyle='#334c55';ctx.fillText(text,tx,ty);canvas.dataset.rulerMm=String(Math.round(value));
       }else delete canvas.dataset.rulerMm;
       ctx.restore();
     }
@@ -846,6 +886,7 @@ function setupSpektrWindows(root, onLayout = () => {}) {
     if(window.openai)restore(window.openai.widgetState);
     else{try{restore(JSON.parse(localStorage.getItem(storageKey)));}catch(_){}}
     window.addEventListener('openai:set_globals',e=>{const saved=e.detail&&e.detail.globals&&e.detail.globals.widgetState;if(saved){restore(saved);render();}});
+    root.querySelectorAll('button[data-icon]').forEach(button=>button.replaceChildren(spektrIcon(button.dataset.icon)));
     setupSpektrWindows(root,queueRender);
     render();
     if(typeof ResizeObserver==='function')new ResizeObserver(queueRender).observe(stage);

@@ -19,6 +19,47 @@ async function noOverflow(page, message) {
   assert.ok(dimensions.scroll <= dimensions.width + 1, `${message}: ${JSON.stringify(dimensions)}`);
 }
 
+async function testControlCraft(page, touch) {
+  const controls = await page.evaluate(() => {
+    const measure = selector => [...document.querySelectorAll(selector)].map(element => {
+      const bounds = element.getBoundingClientRect(), style = getComputedStyle(element);
+      return {name: element.getAttribute('aria-label') || element.textContent.trim(),
+        width: bounds.width, height: bounds.height, fontSize: parseFloat(style.fontSize)};
+    });
+    return {
+      compact: measure('[data-view], [data-filter], [data-zoom], [data-zoom-reset]'),
+      arrows: measure('[data-move]'),
+      notes: measure('.xp-note, .xp-range-ends span'),
+      targets: measure('#optics-xp-sketch button, #optics-xp-sketch select, .xp-label-toggle'),
+      iconButtons: [...document.querySelectorAll('[data-move], [data-zoom], [data-window-action]')].map(button => {
+        const icons = [...button.querySelectorAll('svg')];
+        return {name: button.getAttribute('aria-label'), icons: icons.map(icon => {
+          const bounds = icon.getBoundingClientRect();
+          return {width: bounds.width, height: bounds.height, hidden: icon.getAttribute('aria-hidden')};
+        })};
+      })
+    };
+  });
+  assert.equal(controls.compact.length, 9, 'View, filter and zoom controls remain present');
+  assert.ok(controls.notes.length >= 4, 'Equipment hints and aperture limits stay available');
+  for (const note of controls.notes) assert.ok(note.fontSize >= 12, `${note.name}: secondary text is at least 12 px`);
+  for (const button of controls.iconButtons) {
+    assert.ok(button.name, 'Icon-only controls retain accessible names');
+    assert.equal(button.icons.length, 1, `${button.name}: one consistent line icon`);
+    const icon = button.icons[0];
+    assert.ok(Math.abs(icon.width - 16) < 1 && Math.abs(icon.height - 16) < 1, `${button.name}: the icon uses a 16-px box`);
+    assert.equal(icon.hidden, 'true', `${button.name}: decorative SVG is hidden from assistive technology`);
+  }
+  if (touch) {
+    for (const target of controls.targets) {
+      assert.ok(target.width >= 44 && target.height >= 44, `${target.name}: a compact phone layout retains 44-px touch targets (${target.width}×${target.height})`);
+    }
+  } else {
+    for (const control of controls.compact) assert.ok(Math.abs(control.height - 32) < 1, `${control.name}: related desktop controls share a 32-px height`);
+    for (const arrow of controls.arrows) assert.ok(arrow.width >= 40 && arrow.height >= 40, `${arrow.name}: screen movement remains easier to target`);
+  }
+}
+
 async function testFilters(page) {
   const filter = page.locator('[data-filter]');
   const canvas = page.locator('canvas');
@@ -65,7 +106,7 @@ async function testWindows(page, touch) {
     const close = window.locator('[data-window-action="close"]');
     for (const button of [minimize, maximize, close]) {
       const bounds = await button.boundingBox();
-      assert.ok(bounds.width >= (touch ? 44 : 28) && bounds.height >= (touch ? 44 : 28), 'Window buttons have usable hit targets');
+      assert.ok(bounds.width >= (touch ? 44 : 32) && bounds.height >= (touch ? 44 : 32), 'Window buttons have usable hit targets');
       assert.ok(await button.getAttribute('aria-label'), 'Every window button is named');
     }
     await minimize.focus();
@@ -163,6 +204,8 @@ async function testPinch(page, context) {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(targetUrl);
+    await waitForLayout(page);
+    await testControlCraft(page, false);
     const canvas = page.locator('canvas');
     assert.equal(await page.locator('[data-view="grating"]').count(), 1, 'The grating has its own view');
     assert.equal(await page.locator('[data-view="optics"]').textContent(), 'Линза и щель');
@@ -252,6 +295,8 @@ async function testPinch(page, context) {
     const touchErrors = [];
     phone.on('pageerror', error => touchErrors.push(error.message));
     await phone.goto(targetUrl);
+    await waitForLayout(phone);
+    await testControlCraft(phone, true);
     await testPinch(phone, touch);
     await testWindows(phone, true);
     await noOverflow(phone, 'Touch phone');

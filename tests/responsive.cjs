@@ -34,6 +34,7 @@ async function inspectLayout(page) {
     return {
       document: {width: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth, height: innerHeight, scrollHeight: document.documentElement.scrollHeight},
       scene: scene && rect(scene), panel: panel && rect(panel), canvas: rect(canvas), view: canvas.dataset.cameraView,
+      labels: canvas.dataset.labelLayout ? JSON.parse(canvas.dataset.labelLayout) : null,
       controls: [...document.querySelectorAll(selector)].filter(element => element.getClientRects().length > 0).map(element => ({
         name: element.dataset.view || element.dataset.move || Object.keys(element.dataset).join(','),
         rect: rect(element.matches('input[type="checkbox"]') ? element.closest('label') : element),
@@ -48,6 +49,25 @@ async function inspectLayout(page) {
 function overlaps(a, b) {
   return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
     Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+}
+
+function verifyLabels(layout, name) {
+  assert.ok(Array.isArray(layout.labels), `${name}: rendered label layout is inspectable`);
+  const counts = {overview: 3, top: 3, optics: 4, grating: 1, screen: 0};
+  assert.equal(layout.labels.length, counts[layout.view], `${name}: all relevant device labels are retained`);
+  for (const label of layout.labels) {
+    assert.ok(typeof label.text === 'string' && label.text.length > 0, `${name}: device labels have meaningful text`);
+    assert.ok([label.left, label.right, label.top, label.bottom, ...label.anchor, ...label.leaderStart].every(Number.isFinite), `${name}: ${label.text} has finite geometry`);
+    assert.ok(label.right > label.left && label.bottom > label.top, `${name}: ${label.text} has a nonempty text box`);
+    assert.ok(label.left >= 0 && label.top >= 0 && label.right <= layout.canvas.width + 1 && label.bottom <= layout.canvas.height + 1,
+      `${name}: ${label.text} stays inside the canvas`);
+    for (const other of layout.labels) {
+      if (other !== label) assert.ok(!overlaps(label, other), `${name}: ${label.text} does not overlap ${other.text}`);
+      const [x, y] = label.leaderStart;
+      assert.ok(!(x > other.left && x < other.right && y > other.top && y < other.bottom),
+        `${name}: the leader for ${label.text} starts outside ${other.text}`);
+    }
+  }
 }
 
 function verifyLayout(layout, name) {
@@ -111,6 +131,7 @@ async function stateSnapshot(page) {
         await assertRendered(canvas);
         const layout = await inspectLayout(page);
         verifyLayout(layout, `${name}/${view}`);
+        verifyLabels(layout, `${name}/${view}`);
         if (view === 'overview') {
           report.profiles.push({viewport: name, canvas: layout.canvas, scene: layout.scene, panel: layout.panel, verticalScroll: layout.document.scrollHeight > height + 1});
         }

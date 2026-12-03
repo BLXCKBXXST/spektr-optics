@@ -1,14 +1,33 @@
+// Small, dependency-free instrument icons share one size and stroke.
+function spektrIcon(name) {
+  const paths = {
+    minus: 'M3 8h10', plus: 'M3 8h10M8 3v10',
+    left: 'M13 8H3l4-4M3 8l4 4', right: 'M3 8h10l-4-4M13 8l-4 4',
+    minimize: 'M3 12h10', maximize: 'M3 3h10v10H3z',
+    restore: 'M6 4V2h8v8h-2M2 6h8v8H2z', close: 'M4 4l8 8M12 4l-8 8'
+  };
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 16 16');
+  svg.setAttribute('class', 'xp-icon');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const path = document.createElementNS(svg.namespaceURI, 'path');
+  path.setAttribute('d', paths[name] || paths.maximize);
+  svg.append(path);
+  return svg;
+}
+
 // Window actions affect the layout only; simulator settings are left untouched.
 function setupSpektrWindows(root, onLayout = () => {}) {
   const style = document.createElement('style');
   style.textContent = `
     #optics-xp-sketch .xp-title > span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
-    #optics-xp-sketch .xp-window-actions{display:flex;flex:none;gap:3px;margin-left:auto}
-    #optics-xp-sketch .xp-window-actions button{display:grid;place-items:center;width:28px;min-width:28px;min-height:28px;padding:0;border:1px solid #e4edfa;border-radius:3px;background:linear-gradient(#91b6e9,#4d78b7);box-shadow:inset 1px 1px #cbdcf3;color:#fff;font:bold 21px/1 Tahoma,sans-serif;text-shadow:1px 1px #355684}
-    #optics-xp-sketch .xp-window-actions button:hover{background:linear-gradient(#b0caf0,#628dca)}
+    #optics-xp-sketch .xp-window-actions{display:flex;flex:none;gap:4px;margin-left:auto}
+    #optics-xp-sketch .xp-window-actions button{display:grid;place-items:center;width:32px;min-width:32px;min-height:32px;padding:0;border:1px solid #c5d5e9;border-radius:4px;background:linear-gradient(#4f74a9,#3f6396);box-shadow:inset 0 1px #7896bf;color:#fff}
+    #optics-xp-sketch .xp-window-actions button:hover{background:#3d649c}
     #optics-xp-sketch .xp-window-actions button:focus-visible{outline:2px solid #fff3b2;outline-offset:1px}
-    #optics-xp-sketch .xp-window-actions [data-window-action="close"]{background:linear-gradient(#e7a594,#b86051)}
-    #optics-xp-sketch .xp-window-actions [data-window-action="close"]:hover{background:linear-gradient(#f0b9a8,#c77969)}
+    #optics-xp-sketch .xp-window-actions [data-window-action="close"]{background:linear-gradient(#a36559,#8d5149);box-shadow:inset 0 1px #c28f84}
+    #optics-xp-sketch .xp-window-actions [data-window-action="close"]:hover{background:#8d5149}
     #optics-xp-sketch .xp-window.is-minimized{min-height:0}
     #optics-xp-sketch .xp-window.is-minimized > :not(.xp-title){display:none}
     #optics-xp-sketch.xp-scene-minimized{height:auto;grid-template-rows:auto auto;align-content:start}
@@ -16,7 +35,7 @@ function setupSpektrWindows(root, onLayout = () => {}) {
     #optics-xp-sketch .xp-window.is-expanded:not(.is-minimized){min-height:calc(100vh - 2 * var(--page-padding,12px));min-height:calc(100dvh - 2 * var(--page-padding,12px))}
     #optics-xp-sketch .xp-control-window.is-expanded:not(.is-minimized){display:flex;flex-direction:column}
     #optics-xp-sketch .xp-control-window.is-expanded:not(.is-minimized) .xp-controls{flex:1;align-content:center}
-    #optics-xp-sketch .xp-window-toast{position:fixed;right:12px;bottom:12px;z-index:10;max-width:calc(100vw - 24px);padding:9px 12px;border:1px solid #9c967f;border-radius:3px;background:#fff9dd;box-shadow:0 2px 7px #26384d25;color:#24323c;pointer-events:none}
+    #optics-xp-sketch .xp-window-toast{position:fixed;right:12px;bottom:12px;z-index:10;max-width:calc(100vw - 24px);padding:8px 12px;border:1px solid #9c967f;border-radius:4px;background:#fff9dd;box-shadow:0 2px 8px #00000014;color:#24323c;pointer-events:none}
     #optics-xp-sketch .xp-window-toast[hidden]{display:none}
     @media(pointer:coarse){#optics-xp-sketch .xp-window-actions button{width:44px;min-width:44px;min-height:44px}}
   `;
@@ -48,7 +67,7 @@ function setupSpektrWindows(root, onLayout = () => {}) {
       item.maximize.setAttribute('aria-pressed', String(expanded && !minimized));
       item.maximize.setAttribute('aria-label', `${expanded && !minimized ? 'Вернуть обычный размер:' : 'Развернуть'} ${item.name}`);
       item.maximize.title = item.maximize.getAttribute('aria-label');
-      item.maximize.firstChild.textContent = expanded && !minimized ? '❐' : '□';
+      item.maximize.replaceChildren(spektrIcon(expanded && !minimized ? 'restore' : 'maximize'));
     }
     cancelAnimationFrame(layoutFrame);
     layoutFrame = requestAnimationFrame(() => { layoutFrame = 0; onLayout(); });
@@ -62,34 +81,31 @@ function setupSpektrWindows(root, onLayout = () => {}) {
     actions.setAttribute('role', 'group');
     actions.setAttribute('aria-label', `Кнопки окна: ${name}`);
 
-    function addButton(action, icon, label, handler) {
+    function addButton(action, label, handler) {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.windowAction = action;
       button.setAttribute('aria-label', label);
       button.title = label;
-      const symbol = document.createElement('span');
-      symbol.setAttribute('aria-hidden', 'true');
-      symbol.textContent = icon;
-      button.append(symbol);
+      button.append(spektrIcon(action));
       button.addEventListener('click', handler);
       listeners.push(() => button.removeEventListener('click', handler));
       actions.append(button);
       return button;
     }
 
-    const minimize = addButton('minimize', '−', `Свернуть ${name}`, () => {
+    const minimize = addButton('minimize', `Свернуть ${name}`, () => {
       element.classList.toggle('is-minimized');
       refreshLayout();
     });
-    const maximize = addButton('maximize', '□', `Развернуть ${name}`, () => {
+    const maximize = addButton('maximize', `Развернуть ${name}`, () => {
       const shouldExpand = element.classList.contains('is-minimized') || !element.classList.contains('is-expanded');
       for (const item of windows) item.element.classList.remove('is-expanded');
       element.classList.remove('is-minimized');
       element.classList.toggle('is-expanded', shouldExpand);
       refreshLayout();
     });
-    addButton('close', '×', 'Закрыть лабораторию (в шутку)', () => {
+    addButton('close', 'Закрыть лабораторию (в шутку)', () => {
       clearTimeout(toastTimer);
       toast.hidden = false;
       toast.textContent = 'Лаборатория остаётся открытой.';
